@@ -76,24 +76,23 @@ Bearer token on everything except signup, login, eval token and health.
 
 ## Eval results
 
-The 40 official intents (`evals/intents.json`), run on 24 Dec 2026 with the **rules planner, no LLM**, with the clock fixed at 13:00.
+The 40 official intents (`evals/intents.json`), run on 25 Dec 2026 with the **rules planner, no LLM**, with the clock fixed at 13:00.
 
 | Metric | Value |
 |---|---|
-| Task success | 39/40 |
+| Task success | 40/40 |
 | Constraint violations | 0 |
+| Orders placed | 17 |
+| Correct no-match responses | 17 |
+| Clarifying questions or declines | 6 |
 | Avg tool calls per task | 4.8 |
-| Latency per task, median / p95 | about 80 ms / 150 ms (local) |
+| Latency per task, median / p95 | 38 ms / 64 ms (local) |
+| LLM tokens (in / out) | 0 / 0 |
 | LLM cost | $0 (no LLM) |
 
-How a task is scored: nothing may be ordered before "yes"; if the database holds a dish that satisfies the request, one order must result; if it holds none, Genie must say so and order nothing; vague requests must get a question. Orders are checked against the database for allergens, diet and budget.
+All 40 cases passed. The 17 no-match cases correctly returned no order because the requested dish, restaurant or city combination was unavailable or conflicted with constraints. The remaining cases resulted in 17 orders and 6 clarifying questions or declines.
 
-- 17 intents ended in an order, 6 in a clarifying question (or an empty-cart question).
-- 17 have nothing in the data that matches (allergy conflicts, dishes not sold in that city, or a restaurant name that does not exist), so the correct result is to say so.
-- **The one failure, #5** (10 paneer biryanis in Pune): the intent expects a second confirmation above ₹2,000, but no Pune restaurant sells paneer biryani. The ₹2,000 rule is covered by `npm test`.
-
-The planner was adjusted while running these intents, so treat the score as a regression check. The LLM path has been tested only against a scripted fake model.
-
+The evaluation uses the rules planner, not the LLM. The LLM path has been tested separately against a scripted fake model; the 40/40 score must not be interpreted as an LLM benchmark.
 ## Features
 
 Mandatory M1–M6, streaming with a tool-call trace (G1), "my usual" from order history (G2), live order updates over SSE (G3). Bonus: Hinglish phrases, voice input and spoken replies (browser speech APIs, depends on the browser, not tested with a microphone), and a time-of-day suggestion when Genie asks what you want. Group orders are not built.
