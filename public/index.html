@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Twiggy Genie</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><strong>Twiggy <span>Genie</span></strong><div id="who" hidden><span id="profileLine"></span> <button id="newChat" class="quiet">New chat</button> <button id="editProfile" class="quiet">Profile</button> <button id="logout" class="quiet">Log out</button></div></header>
+
+<form id="auth" class="panel narrow" hidden>
+  <h2 id="authTitle">Sign up or log in</h2>
+  <label>Email <input name="email" type="email" required autocomplete="email"></label>
+  <label>Password <input name="password" type="password" minlength="8" required autocomplete="current-password"></label>
+  <fieldset id="profileFields">
+    <legend>Profile (for sign up)</legend>
+    <label>City <select name="city"><option>Bengaluru</option><option>Mumbai</option><option>Delhi</option><option>Hyderabad</option><option>Pune</option><option>Chennai</option></select></label>
+    <label>Address <input name="address" placeholder="Flat, street, area"></label>
+    <label>Diet <select name="diet"><option value="nonveg">Non-veg</option><option value="eggetarian">Eggetarian</option><option value="veg">Vegetarian</option><option value="jain">Jain</option></select></label>
+    <label>Allergens <input name="allergens" placeholder="peanut, dairy"></label>
+    <label>Default budget (₹) <input name="budget" type="number" min="1" value="500"></label>
+  </fieldset>
+  <div class="row"><button name="mode" value="signup">Sign up</button><button name="mode" value="login" class="quiet">Log in</button><button type="button" id="saveProfile" hidden>Save profile</button></div>
+  <p id="authError" class="error" role="alert"></p>
+</form>
+
+<main id="app" hidden>
+  <section class="chat">
+    <div id="log" aria-live="polite"></div>
+    <div id="chips" class="row">
+      <button class="quiet">Something spicy under ₹300 in 30 minutes, no peanuts</button>
+      <button class="quiet">Kuch teekha khana hai, 250 ke andar</button>
+      <button class="quiet">Get my usual</button>
+    </div>
+    <form id="composer" class="row">
+      <button type="button" id="mic" class="quiet" title="Speak your order">🎤</button>
+      <input id="message" placeholder="What would you like to eat?" autocomplete="off" maxlength="1000" aria-label="Message">
+      <button>Send</button>
+    </form>
+    <label class="small"><input type="checkbox" id="speak"> Read replies aloud</label>
+  </section>
+  <aside class="panel">
+    <h2>Cart</h2><div id="cart">Empty</div>
+    <h2>Latest order</h2><div id="order">None yet</div>
+  </aside>
+</main>
+<script src="app.js" type="module"></script>
+</body>
+</html>
