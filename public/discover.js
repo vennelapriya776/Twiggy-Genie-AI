@@ -335,3 +335,5 @@ if (!$('app').hidden) {
   $('app').hidden = true;
   $('app').hidden = false;
 }
+
+document.addEventListener('twiggy:cart', (event) => renderCart(event.detail));
