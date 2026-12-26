@@ -1,4 +1,4 @@
-﻿const $ = (id) => document.getElementById(id);
+const $ = (id) => document.getElementById(id);
 const store = {
   get: () => {
     try { return localStorage.getItem('twiggy_token'); }
@@ -293,7 +293,9 @@ $('editProfile').onclick = async () => {
   const me = await api('/api/profile');
   const form = $('auth');
 
-  for (const key of ['city', 'address', 'diet', 'budget']) {
+  form.elements.budget.value = me.budget;
+
+  for (const key of ['city', 'address', 'diet']) {
     form.elements[key].value = me[key];
   }
 
