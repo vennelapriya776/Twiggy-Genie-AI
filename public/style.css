@@ -295,3 +295,9 @@ h2 { font-size: 18px; margin: 0 0 5px; }
   .discover-tools input { grid-column: auto; }
   .section-heading { align-items: flex-start; }
 }
+
+.cart-item { align-items: center; margin: 10px 0; }
+.cart-item-details { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.cart-item-controls { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.cart-item-controls button { padding: 7px 10px; min-width: 34px; font-size: 13px; }
+#cart > button { margin-top: 12px; }

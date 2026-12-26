@@ -183,19 +183,41 @@ function renderCart(cart) {
   box.append(make('p', 'small', cart.restaurant?.name || 'Your cart'));
 
   for (const item of cart.items) {
-    const line = make('div', 'line');
-    const details = make('div', '');
-    const removeButton = make('button', 'small', 'Remove');
+    const line = make('div', 'line cart-item');
+    const details = make('div', 'cart-item-details');
 
     details.append(
-      make('span', '', `${item.quantity} × ${item.name}`),
-      make('span', '', `₹${item.line_total}`)
+      make('strong', '', `${item.quantity} \u00D7 ${item.name}`),
+      make('span', 'small', `\u20B9${item.line_total}`)
     );
 
+    const controls = make('div', 'cart-item-controls');
+
+    const decreaseButton = make('button', 'quiet', '-');
+    decreaseButton.type = 'button';
+    decreaseButton.title = 'Decrease quantity';
+
+    decreaseButton.addEventListener('click', async () => {
+      decreaseButton.disabled = true;
+
+      try {
+        const updatedCart = await api('/api/cart/items', {
+          dish_id: item.dish_id,
+          quantity: item.quantity - 1,
+          mode: 'set'
+        });
+        renderCart(updatedCart);
+      } catch (error) {
+        decreaseButton.disabled = false;
+        showMessage('menuError', error.message);
+      }
+    });
+
+    const removeButton = make('button', 'quiet', 'Remove');
     removeButton.type = 'button';
+
     removeButton.addEventListener('click', async () => {
       removeButton.disabled = true;
-      removeButton.textContent = 'Removing...';
 
       try {
         const updatedCart = await api('/api/cart/items', {
@@ -206,38 +228,44 @@ function renderCart(cart) {
         renderCart(updatedCart);
       } catch (error) {
         removeButton.disabled = false;
-        removeButton.textContent = 'Retry';
         showMessage('menuError', error.message);
       }
     });
 
-    line.append(details, removeButton);
+    controls.append(decreaseButton, removeButton);
+    line.append(details, controls);
     box.append(line);
   }
 
   const total = make('div', 'line');
-  total.append(make('strong', '', 'Total'), make('strong', '', `₹${cart.total}`));
+  total.append(
+    make('strong', '', 'Total'),
+    make('strong', '', `\u20B9${cart.total}`)
+  );
 
   const clearButton = make('button', '', 'Clear Cart');
   clearButton.type = 'button';
+
   clearButton.addEventListener('click', async () => {
     clearButton.disabled = true;
-    clearButton.textContent = 'Clearing...';
 
     try {
       const updatedCart = await api('/api/cart', undefined, 'DELETE');
       renderCart(updatedCart);
     } catch (error) {
       clearButton.disabled = false;
-      clearButton.textContent = 'Clear Cart';
       showMessage('menuError', error.message);
     }
   });
 
-  box.append(total, make('p', 'small', `About ${cart.eta_min} min`), clearButton);
+  box.append(
+    total,
+    make('p', 'small', `About ${cart.eta_min} min`),
+    clearButton
+  );
 
   if (cart.over_budget) {
-    box.append(make('p', 'error', `Above your ₹${cart.budget} budget`));
+    box.append(make('p', 'error', `Above your \u20B9${cart.budget} budget`));
   }
 }
 
