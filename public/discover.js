@@ -1,3 +1,4 @@
+
 const $ = (id) => document.getElementById(id);
 
 const token = () => localStorage.getItem('twiggy_token');
@@ -56,7 +57,7 @@ function renderRestaurants(items) {
     content.append(
       make('h3', '', restaurant.name),
       make('p', 'card-meta', (restaurant.cuisines || []).join(' · ') || 'Restaurant'),
-      make('p', 'card-meta', `⭐ ${restaurant.rating ?? 'New'}  ·  ${restaurant.eta_min ?? '--'} min`),
+      make('p', 'card-meta', `⭐ ${restaurant.rating ?? 'New'} · ${restaurant.eta_min ?? '--'} min`),
       make('p', 'card-meta', `${restaurant.matching_dish_count ?? 0} matching dishes`)
     );
 
@@ -67,9 +68,7 @@ function renderRestaurants(items) {
     }
 
     const bottom = make('div', 'card-bottom');
-    bottom.append(
-      make('strong', '', restaurant.is_open ? 'Open now' : 'Currently closed')
-    );
+    bottom.append(make('strong', '', restaurant.is_open ? 'Open now' : 'Currently closed'));
 
     const button = make('button', '', 'View menu');
     button.type = 'button';
@@ -123,6 +122,7 @@ async function loadMenu(id, name) {
 
     for (const dish of data.dishes) {
       const card = make('article', 'dish-card');
+
       card.append(
         make('div', 'dish-icon', dish.veg ? '🥗' : '🍛'),
         make('h3', '', dish.name),
@@ -139,12 +139,18 @@ async function loadMenu(id, name) {
 
       const button = make('button', '', 'Add to cart');
       button.type = 'button';
+      button.dataset.dishId = String(dish.dish_id);
       button.addEventListener('click', () => addDish(dish, button));
 
       bottom.append(button);
       card.append(bottom);
       $('menuDishes').append(card);
     }
+
+    // Synchronize menu buttons with the current cart after loading the menu.
+    const cart = await api('/api/cart');
+    syncMenuCartButtons(cart);
+
   } catch (error) {
     showMessage('menuError', error.message);
   }
@@ -162,7 +168,6 @@ async function addDish(dish, button) {
     });
 
     renderCart(cart);
-    button.textContent = 'Added ✓';
   } catch (error) {
     button.textContent = 'Try again';
     showMessage('menuError', error.message);
@@ -171,7 +176,21 @@ async function addDish(dish, button) {
   }
 }
 
+function syncMenuCartButtons(cart) {
+  const cartDishIds = new Set(
+    (cart?.items || []).map(item => String(item.dish_id))
+  );
+
+  document.querySelectorAll('#menuDishes button[data-dish-id]').forEach(button => {
+    const inCart = cartDishIds.has(button.dataset.dishId);
+    button.textContent = inCart ? 'Added ✓' : 'Add to cart';
+  });
+}
+
 function renderCart(cart) {
+  // Update menu button labels before any early return.
+  syncMenuCartButtons(cart);
+
   const box = $('cart');
   box.replaceChildren();
 
@@ -187,8 +206,8 @@ function renderCart(cart) {
     const details = make('div', 'cart-item-details');
 
     details.append(
-      make('strong', '', `${item.quantity} \u00D7 ${item.name}`),
-      make('span', 'small', `\u20B9${item.line_total}`)
+      make('strong', '', `${item.quantity} × ${item.name}`),
+      make('span', 'small', `₹${item.line_total}`)
     );
 
     const controls = make('div', 'cart-item-controls');
@@ -240,7 +259,7 @@ function renderCart(cart) {
   const total = make('div', 'line');
   total.append(
     make('strong', '', 'Total'),
-    make('strong', '', `\u20B9${cart.total}`)
+    make('strong', '', `₹${cart.total}`)
   );
 
   const clearButton = make('button', '', 'Clear Cart');
@@ -265,7 +284,7 @@ function renderCart(cart) {
   );
 
   if (cart.over_budget) {
-    box.append(make('p', 'error', `Above your \u20B9${cart.budget} budget`));
+    box.append(make('p', 'error', `Above your ₹${cart.budget} budget`));
   }
 }
 
@@ -273,7 +292,6 @@ $('navDiscover').addEventListener('click', () => showTab('discover'));
 $('navAssistant').addEventListener('click', () => showTab('assistant'));
 $('refreshRestaurants').addEventListener('click', loadRestaurants);
 $('cuisineFilter').addEventListener('change', loadRestaurants);
-
 
 $('backToRestaurants').addEventListener('click', () => {
   $('menu').hidden = true;
