@@ -1,13 +1,27 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#fbfaf8">
 <link rel="icon" href="data:,">
-<title>Twiggy Genie</title>
+<title>Twiggy Genie — Food, your way</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header><strong>Twiggy <span>Genie</span></strong><div id="who" hidden><span id="profileLine"></span> <button id="newChat" class="quiet">New chat</button> <button id="editProfile" class="quiet">Profile</button> <button id="logout" class="quiet">Log out</button></div></header>
+<header>
+  <strong class="brand">Twiggy <span>Genie</span></strong>
+  <nav id="appNav" hidden aria-label="Main navigation">
+    <button type="button" id="navDiscover" class="quiet active">Discover</button>
+    <button type="button" id="navAssistant" class="quiet">AI Assistant</button>
+  </nav>
+  <div id="who" hidden>
+    <span id="profileLine"></span>
+    <button id="newChat" class="quiet">New chat</button>
+    <button id="editProfile" class="quiet">Profile</button>
+    <button id="logout" class="quiet">Log out</button>
+  </div>
+</header>
 
 <form id="auth" class="panel narrow" hidden>
   <h2 id="authTitle">Sign up or log in</h2>
@@ -21,30 +35,91 @@
     <label>Allergens <input name="allergens" placeholder="peanut, dairy"></label>
     <label>Default budget (₹) <input name="budget" type="number" min="1" value="500"></label>
   </fieldset>
-  <div class="row"><button name="mode" value="signup">Sign up</button><button name="mode" value="login" class="quiet">Log in</button><button type="button" id="saveProfile" hidden>Save profile</button></div>
+  <div class="row">
+    <button name="mode" value="signup">Sign up</button>
+    <button name="mode" value="login" class="quiet">Log in</button>
+    <button type="button" id="saveProfile" hidden>Save profile</button>
+  </div>
   <p id="authError" class="error" role="alert"></p>
 </form>
 
 <main id="app" hidden>
-  <section class="chat">
-    <div id="log" aria-live="polite"></div>
-    <div id="chips" class="row">
-      <button class="quiet">Something spicy under ₹300 in 30 minutes, no peanuts</button>
-      <button class="quiet">Kuch teekha khana hai, 250 ke andar</button>
-      <button class="quiet">Get my usual</button>
+  <div class="app-layout">
+    <div class="app-content">
+      <section id="discover" class="discover-view">
+        <div class="hero">
+          <p class="eyebrow">YOUR CITY, YOUR CRAVINGS</p>
+          <h1>Good food starts here.</h1>
+          <p>Discover restaurants and find something you'll love.</p>
+        </div>
+
+        <div class="discover-tools">
+          <input id="restaurantSearch" type="search" placeholder="Search restaurants or dishes..." aria-label="Search restaurants or dishes">
+          <select id="cuisineFilter" aria-label="Filter by cuisine">
+            <option value="">All cuisines</option>
+            <option value="South Indian">South Indian</option>
+            <option value="North Indian">North Indian</option>
+            <option value="Biryani">Biryani</option>
+            <option value="Chinese">Chinese</option>
+            <option value="Italian">Italian</option>
+            <option value="Fast Food">Fast Food</option>
+          </select>
+          <button id="searchRestaurants" type="button">Search</button>
+        </div>
+
+        <div class="section-heading">
+          <div>
+            <h2>Restaurants near you</h2>
+            <p class="small" id="discoverSubtitle">Finding great food in your city</p>
+          </div>
+          <button id="refreshRestaurants" type="button" class="quiet">Refresh</button>
+        </div>
+
+        <p id="discoverError" class="error" role="alert"></p>
+        <div id="restaurants" class="restaurant-grid" aria-live="polite"></div>
+
+        <section id="menu" class="menu-view" hidden>
+          <button type="button" id="backToRestaurants" class="quiet">← Back to restaurants</button>
+          <div class="menu-heading">
+            <div>
+              <p class="eyebrow">EXPLORE THE MENU</p>
+              <h2 id="menuTitle">Restaurant menu</h2>
+              <p id="menuMeta" class="small"></p>
+            </div>
+          </div>
+          <p id="menuError" class="error" role="alert"></p>
+          <div id="menuDishes" class="dish-grid"></div>
+        </section>
+      </section>
+
+      <section id="assistant" class="assistant-view" hidden>
+        <div class="chat">
+          <div id="log" aria-live="polite"></div>
+          <div id="chips" class="row">
+            <button class="quiet">Something spicy under ₹300 in 30 minutes, no peanuts</button>
+            <button class="quiet">Kuch teekha khana hai, 250 ke andar</button>
+            <button class="quiet">Get my usual</button>
+          </div>
+          <form id="composer" class="row">
+            <button type="button" id="mic" class="quiet" title="Speak your order">🎤</button>
+            <input id="message" placeholder="What would you like to eat?" autocomplete="off" maxlength="1000" aria-label="Message">
+            <button>Send</button>
+          </form>
+          <label class="small"><input type="checkbox" id="speak"> Read replies aloud</label>
+        </div>
+      </section>
     </div>
-    <form id="composer" class="row">
-      <button type="button" id="mic" class="quiet" title="Speak your order">🎤</button>
-      <input id="message" placeholder="What would you like to eat?" autocomplete="off" maxlength="1000" aria-label="Message">
-      <button>Send</button>
-    </form>
-    <label class="small"><input type="checkbox" id="speak"> Read replies aloud</label>
-  </section>
-  <aside class="panel">
-    <h2>Cart</h2><div id="cart">Empty</div>
-    <h2>Latest order</h2><div id="order">None yet</div>
-  </aside>
+
+    <aside class="panel shared-panel">
+      <h2>Cart</h2>
+      <div id="cart">Empty</div>
+      <h2>Latest order</h2>
+      <div id="order">None yet</div>
+    </aside>
+  </div>
 </main>
+
 <script src="app.js" type="module"></script>
+<script src="discover.js" type="module"></script>
 </body>
 </html>
