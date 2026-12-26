@@ -1,3 +1,4 @@
+
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import type { User } from '../commerce/auth.js';
@@ -130,7 +131,7 @@ export async function runTurn(opts: {
       const r = await raw('track_order');
       say(r.ok ? `Order ${r.data.order_id} from ${r.data.restaurant} is ${r.data.status.replaceAll('_', ' ').toLowerCase()}.` : "You don't have any orders yet.");
     } else {
-      session.pending = undefined; // any other message voids the earlier preview
+      session.pending = undefined;
       const l = session.limits;
       const tightened = stated.avoid_allergens.length > 0 || stated.diet !== undefined;
       session.limits = {
@@ -140,7 +141,10 @@ export async function runTurn(opts: {
         max_eta_min: stated.max_eta_min ?? l.max_eta_min,
       };
       if (tightened) await enforceOnCart();
-      const checkoutIntent = /\b(checkout|proceed to checkout|proceed to order|prepare (?:my )?(?:cart|order)|place (?:the )?order|ready to order|order now)\b/i.test(message);
+
+      // Recognize common checkout phrases, including "place my order".
+      const checkoutIntent = /\b(checkout|proceed to checkout|proceed to order|prepare (?:my )?(?:cart|order)|place (?:(?:my|the) )?order|ready to order|order now)\b/i.test(message);
+
       if (checkoutIntent) {
         await preview();
       } else if (config.llm.apiKey) {
@@ -148,21 +152,21 @@ export async function runTurn(opts: {
         const profile = `User profile: city ${user.city}, diet ${user.diet}, allergens ${user.allergens.join(', ') || 'none'}, default budget ₹${user.budget}.`;
         try {
           await llmPlanner(ctx, message, tools as any, profile, metrics);
-
         } catch (e) {
           console.error('LLM planner failed, using rules:', (e as Error).message);
           metrics.planner = 'rules';
           await rulesPlanner(ctx, message);
         }
       } else await rulesPlanner(ctx, message);
+
       if (dirty) {
         const cart: CartView = (await raw('view_cart')).data;
         if (cart.items.length) await preview();
         else say(' Your cart is now empty.');
-      } // If the planner only suggested an alternative or asked a question, keep the existing cart and do not re-preview it.
+      }
     }
     emit({ type: 'cart', cart: (await raw('view_cart')).data });
-    metrics.toolCalls--; // the panel refresh above is UI, not agent work
+    metrics.toolCalls--;
   } finally {
     await client.close();
   }
