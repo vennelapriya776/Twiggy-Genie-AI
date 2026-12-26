@@ -251,7 +251,27 @@ function renderCart(cart) {
       }
     });
 
-    controls.append(decreaseButton, removeButton);
+    const increaseButton = make('button', 'quiet', '+');
+    increaseButton.type = 'button';
+    increaseButton.title = 'Increase quantity';
+
+    increaseButton.addEventListener('click', async () => {
+      increaseButton.disabled = true;
+
+      try {
+        const updatedCart = await api('/api/cart/items', {
+          dish_id: item.dish_id,
+          quantity: item.quantity + 1,
+          mode: 'set'
+        });
+        renderCart(updatedCart);
+      } catch (error) {
+        increaseButton.disabled = false;
+        showMessage('menuError', error.message);
+      }
+    });
+
+    controls.append(increaseButton, decreaseButton, removeButton);
     line.append(details, controls);
     box.append(line);
   }
