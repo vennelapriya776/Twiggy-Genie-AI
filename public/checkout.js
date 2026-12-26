@@ -1,4 +1,4 @@
-﻿const $ = (id) => document.getElementById(id);
+const $ = (id) => document.getElementById(id);
 
 const token = () => localStorage.getItem('twiggy_token');
 
@@ -158,7 +158,7 @@ async function startCheckout() {
   }
 
   try {
-    const data = await api('/api/orders/preview');
+    const data = await api('/api/orders/preview', {});
     button?.remove();
 
     const controls = make('div');
