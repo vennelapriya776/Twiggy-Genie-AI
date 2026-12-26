@@ -4,6 +4,10 @@ A food-delivery commerce API, a remote MCP server, and Genie, a web ordering age
 
 `data/` holds the official Twiggy Genie dataset (v1). Step-by-step test commands are in [TESTING.md](TESTING.md).
 
+Twiggy Genie enables natural-language food discovery and ordering through a web-based AI assistant.
+It combines a commerce API, authenticated remote MCP tools, and an LLM-powered agent.
+Built with dietary and allergen safeguards, budget checks, order previews, and user-specific data isolation.
+
 ## Run
 
 Needs Node 22 or later.
@@ -104,17 +108,25 @@ Mandatory M1–M6, streaming with a tool-call trace (G1), "my usual" from order 
 - Both `is_open: false` and `open_hours` (Asia/Kolkata) block orders. Set `ENFORCE_OPEN_HOURS=false` to use `is_open` only, or `APP_CLOCK=13:00` to freeze the time for testing.
 - "Spicy" means spice level 3 or more.
 
+## Live Demo
+
+**Web application:** https://twiggy-genie-ai-n2y8.onrender.com
+
+The application is deployed on Render. The frontend, backend API, remote MCP service, and PostgreSQL database are hosted components of the deployed system.
+
 ## Deploy
 
-The repo has a `Dockerfile` (not yet built or deployed).
+To reproduce the deployment:
 
-1. Create a free Postgres database (Neon or Supabase).
-2. Create a Docker web service (Render, Railway, Fly) from the repo.
-3. Set `DATABASE_URL`, `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL`.
-4. Check `GET /api/health`, then request a token.
+1. Create a PostgreSQL database.
+2. Configure the backend API and remote MCP service.
+3. Configure the frontend to use the deployed API.
+4. Set the required database and LLM environment variables.
+5. Verify the health endpoint, authentication, restaurant discovery, cart, checkout preview, and MCP connectivity.
 
-Without `DATABASE_URL`, users and orders are lost on restart. Run one instance: chat sessions and order events are held in memory.
+For local development, follow the steps in the Run section above.
 
+The application uses persistent PostgreSQL storage in production. Run a single backend instance because chat sessions and order events are held in memory.
 ## Known limits
 
 - Delivery location is the city centre unless `lat` and `lng` are sent with the profile.
