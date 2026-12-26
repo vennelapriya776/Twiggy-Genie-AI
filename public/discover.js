@@ -1,4 +1,4 @@
-﻿const $ = (id) => document.getElementById(id);
+const $ = (id) => document.getElementById(id);
 
 const token = () => localStorage.getItem('twiggy_token');
 
@@ -88,10 +88,8 @@ async function loadRestaurants() {
 
   try {
     const params = new URLSearchParams({ limit: '50' });
-    const query = $('restaurantSearch').value.trim();
     const cuisine = $('cuisineFilter').value;
 
-    if (query) params.set('query', query);
     if (cuisine) params.set('cuisine', cuisine);
 
     const data = await api(`/api/restaurants?${params}`);
@@ -186,16 +184,57 @@ function renderCart(cart) {
 
   for (const item of cart.items) {
     const line = make('div', 'line');
-    line.append(
+    const details = make('div', '');
+    const removeButton = make('button', 'small', 'Remove');
+
+    details.append(
       make('span', '', `${item.quantity} × ${item.name}`),
       make('span', '', `₹${item.line_total}`)
     );
+
+    removeButton.type = 'button';
+    removeButton.addEventListener('click', async () => {
+      removeButton.disabled = true;
+      removeButton.textContent = 'Removing...';
+
+      try {
+        const updatedCart = await api('/api/cart/items', {
+          dish_id: item.dish_id,
+          quantity: 0,
+          mode: 'set'
+        });
+        renderCart(updatedCart);
+      } catch (error) {
+        removeButton.disabled = false;
+        removeButton.textContent = 'Retry';
+        showMessage('menuError', error.message);
+      }
+    });
+
+    line.append(details, removeButton);
     box.append(line);
   }
 
   const total = make('div', 'line');
   total.append(make('strong', '', 'Total'), make('strong', '', `₹${cart.total}`));
-  box.append(total, make('p', 'small', `About ${cart.eta_min} min`));
+
+  const clearButton = make('button', '', 'Clear Cart');
+  clearButton.type = 'button';
+  clearButton.addEventListener('click', async () => {
+    clearButton.disabled = true;
+    clearButton.textContent = 'Clearing...';
+
+    try {
+      const updatedCart = await api('/api/cart', undefined, 'DELETE');
+      renderCart(updatedCart);
+    } catch (error) {
+      clearButton.disabled = false;
+      clearButton.textContent = 'Clear Cart';
+      showMessage('menuError', error.message);
+    }
+  });
+
+  box.append(total, make('p', 'small', `About ${cart.eta_min} min`), clearButton);
 
   if (cart.over_budget) {
     box.append(make('p', 'error', `Above your ₹${cart.budget} budget`));
@@ -204,16 +243,9 @@ function renderCart(cart) {
 
 $('navDiscover').addEventListener('click', () => showTab('discover'));
 $('navAssistant').addEventListener('click', () => showTab('assistant'));
-$('searchRestaurants').addEventListener('click', loadRestaurants);
 $('refreshRestaurants').addEventListener('click', loadRestaurants);
 $('cuisineFilter').addEventListener('change', loadRestaurants);
 
-$('restaurantSearch').addEventListener('keydown', (event) => {
-  if (event.key === 'Enter') {
-    event.preventDefault();
-    loadRestaurants();
-  }
-});
 
 $('backToRestaurants').addEventListener('click', () => {
   $('menu').hidden = true;
